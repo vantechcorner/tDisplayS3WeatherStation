@@ -1,11 +1,14 @@
 # ESP32 Internet Weather Station
 
-Black & white weather station UI for ESP32 boards with a small LCD. Based on the original [Volos Projects](https://www.youtube.com/watch?v=VntDY9Mg7T0) T-Display S3 build, extended for additional hardware.
+**English** · [Tiếng Việt](README-VN.md)
+
+Black & white weather station UI for ESP32 boards with a small LCD. Based on the original Volos Projects T-Display S3 build, extended for additional hardware by **Van Tech Corner**.
 
 | Board | Folder | Resolution | MCU |
 |-------|--------|------------|-----|
 | **TTGO T-Display 1.14"** (Classic) | `WeatherTDisplay/` | 240×135 | ESP32 |
 | **Waveshare ESP32-Touch-LCD-3.5"** | `WeatherWaveshare35/` | 480×320 | ESP32 |
+| **Waveshare ESP32-S3-Touch-LCD-1.54"** | `WeatherWaveshare154/` | 240×240 | ESP32-S3 |
 | **T-Display S3 1.9"** | `WeatherTDisplayS3/` | 320×170 | ESP32-S3 |
 
 ## Hardware
@@ -13,22 +16,23 @@ Black & white weather station UI for ESP32 boards with a small LCD. Based on the
 - [LilyGO TTGO T-Display 1.14"](https://lilygo.cc/products/lilygo%C2%AE-ttgo-t-display-1-14-inch-lcd-esp32-control-board) — ESP32 Classic
 - [LilyGO T-Display S3 1.9"](https://www.lilygo.cc/0cAg0r) — ESP32-S3
 - [Waveshare ESP32-Touch-LCD-3.5"](https://docs.waveshare.com/ESP32-Touch-LCD-3.5) — ESP32 Classic, ST7796 480×320
+- [Waveshare ESP32-S3-Touch-LCD-1.54"](https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.54) — ESP32-S3, ST7789 240×240
 
 ## Before you flash
 
-**No API keys are included in this repository.** You need a free [OpenWeatherMap](https://openweathermap.org/api) API key:
+You need a free [OpenWeatherMap](https://openweathermap.org/api) API key:
 
 1. Register at [openweathermap.org/api](https://openweathermap.org/api)
 2. Copy your API key from the dashboard
 3. New keys can take up to **2 hours** to activate
 
-Enter the key using one of the methods below. **Do not commit your key to git or publish it in source code.**
+Enter the key via the WiFi setup portal (recommended) or in code.
 
 ---
 
 ## Quick test — pre-built firmware (Web Flash)
 
-Pre-built binaries are provided for **TTGO T-Display 1.14"** and **Waveshare ESP32-Touch-LCD-3.5"** so you can try the firmware without installing PlatformIO or Arduino IDE.
+Pre-built binaries are in `firmware/` so you can flash without PlatformIO or Arduino IDE.
 
 ### Download
 
@@ -36,119 +40,115 @@ Pre-built binaries are provided for **TTGO T-Display 1.14"** and **Waveshare ESP
 |-------|-----------------|------------|
 | TTGO T-Display 1.14" | [`firmware/ttgo-t-display-1.14-inch/`](firmware/ttgo-t-display-1.14-inch/) | **4 MB** |
 | Waveshare ESP32-Touch-LCD-3.5 | [`firmware/waveshare-35/`](firmware/waveshare-35/) | **16 MB** |
+| Waveshare ESP32-S3-Touch-LCD-1.54 | [`firmware/waveshare-esp32-s3-touch-lcd-1.54-inch/`](firmware/waveshare-esp32-s3-touch-lcd-1.54-inch/) | **16 MB** |
 
-Each folder contains four files (same layout as a PlatformIO build):
+### Files
 
-| File | Flash offset |
-|------|----------------|
-| `bootloader.bin` | `0x1000` |
-| `partitions.bin` | `0x8000` |
-| `boot_app0.bin` | `0xE000` |
-| `firmware.bin` | `0x10000` |
+| File | Flash offset | Notes |
+|------|----------------|-------|
+| `firmware_full_0x0.bin` | **`0x0`** | **Merged image (recommended)** — one file |
+| `bootloader.bin` | `0x1000` (ESP32) / `0x0` (ESP32-S3) | Split flash |
+| `partitions.bin` | `0x8000` | Split flash |
+| `boot_app0.bin` | `0xE000` | Split flash |
+| `firmware.bin` | `0x10000` | Split flash |
+
+> TTGO 1.14" currently ships split files only. Waveshare folders include `firmware_full_0x0.bin`.
 
 ### Web flasher (Chrome or Edge)
 
-Use a browser that supports **Web Serial** (Chrome or Edge). Recommended tools:
+- [ESP Tool (Spacehuhn)](https://esptool.spacehuhn.com/)
+- [Espressif esptool-js](https://espressif.github.io/esptool-js/)
 
-- [ESP Tool (Spacehuhn)](https://esptool.spacehuhn.com/) — manual multi-file flash
-- [Espressif esptool-js](https://espressif.github.io/esptool-js/) — official web flasher
+**Full image (easiest):**
 
-**Steps:**
+1. Connect the board with a **USB data cable**.
+2. Open a web flasher → **Connect** → select the COM port.
+3. Set **Flash size**: **16 MB** (Waveshare) or **4 MB** (TTGO).
+4. Add **`firmware_full_0x0.bin`** at offset **`0x0`**.
+5. Flash → wait → Reset / power-cycle.
 
-1. Connect the board to your PC with a **USB data cable** (not charge-only).
-2. Open one of the web flashers above.
-3. Click **Connect** and select the board’s serial port (e.g. `COM12` on Windows).
-4. Set **Flash size** to match your board: **4 MB** (TTGO) or **16 MB** (Waveshare).
-5. Add all four `.bin` files from the correct `firmware/` folder using the offsets in the table above.
-6. Click **Flash** / **Program** and wait until it completes (do not unplug during flash).
-7. Press **Reset** or power-cycle the board.
+**Split files:** add the four separate `.bin` files with the offsets above.
 
-**If the port does not appear:** hold the **BOOT** button, plug in USB, release BOOT, then click Connect again.
-
-**If upload fails on TTGO:** some modules need BOOT held while starting the flash.
+**If the port does not appear:** hold **BOOT**, plug in USB, release BOOT, then Connect again.
 
 ### After flashing
 
-No API key is baked into the pre-built firmware. On first boot:
+On first boot (or when WiFi is not configured):
 
-1. The board opens a WiFi setup portal — connect to **`VolosWifiConf`** (password **`password`**).
-2. Open the config page in your browser.
-3. Enter your home WiFi credentials and your [OpenWeatherMap](https://openweathermap.org/api) API key.
-4. Save. Settings are stored in flash and kept after reboot.
+1. Connect to the open WiFi **`VolosWifiConf`** (no password).
+2. Open the captive portal.
+3. Enter home WiFi + **OpenWeather API Key**.
+4. Save — settings persist in NVS.
 
-To re-open the portal later, hold **BOOT** for about 3 seconds.
+Re-open the portal later by holding **BOOT** ~3 seconds (where supported).
 
-### Building the firmware bundles (maintainers)
-
-Build from source, then copy the output files into `firmware/`:
+### Building firmware bundles (maintainers)
 
 ```bash
-# TTGO T-Display 1.14"
+# Waveshare 3.5"
+pio run -c platformio-waveshare.ini -e waveshare-35
+
+# Waveshare ESP32-S3 1.54"
+pio run -c platformio-waveshare-154.ini -e waveshare-154
+
+# TTGO 1.14"
 pio run -e ttgo-t-display
 ```
 
-Copy from `.pio/build/ttgo-t-display/`: `bootloader.bin`, `partitions.bin`, `firmware.bin`  
-Also copy `boot_app0.bin` from `.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin`  
-Place all four files in `firmware/ttgo-t-display-1.14-inch/`.
+Merge a single flashable image (example for ESP32-S3 1.54"):
 
 ```bash
-# Waveshare ESP32-Touch-LCD-3.5
-pio run -c platformio-waveshare.ini -e waveshare-35
+python %USERPROFILE%\.platformio\packages\tool-esptoolpy\esptool.py --chip esp32s3 merge_bin ^
+  -o firmware/waveshare-esp32-s3-touch-lcd-1.54-inch/firmware_full_0x0.bin ^
+  --flash_mode dio --flash_freq 80m --flash_size 16MB ^
+  0x0 .pio/build/waveshare-154/bootloader.bin ^
+  0x8000 .pio/build/waveshare-154/partitions.bin ^
+  0xe000 %USERPROFILE%\.platformio\packages\framework-arduinoespressif32\tools\partitions\boot_app0.bin ^
+  0x10000 .pio/build/waveshare-154/firmware.bin
 ```
 
-Copy the same four files from `.pio/build/waveshare-35/` into `firmware/waveshare-35/`.
+For Waveshare 3.5" (ESP32 classic), use `--chip esp32`, `--flash_freq 40m`, and bootloader at **`0x1000`**.
 
 ---
 
 ## TTGO T-Display 1.14" (ESP32 Classic)
 
-Compact UI tailored for the 240×135 screen. Uses latitude/longitude for the weather query (more reliable than city names).
+Compact UI for 240×135. Weather query uses latitude/longitude.
 
-### PlatformIO (recommended)
+### PlatformIO
 
 ```bash
 pio run -e ttgo-t-display -t upload
 ```
 
-TFT_eSPI pin config is applied automatically via `User_Setup_TTGO_T_Display.h`.
+TFT_eSPI pins via `User_Setup_TTGO_T_Display.h`.
 
 ### Arduino IDE
 
 1. Board: **ESP32 Dev Module** — PSRAM **Disabled**, Flash **4MB**
 2. Libraries: WiFiManager 2.0.17, TFT_eSPI 2.5.x, ArduinoJson 7.1.0, ESP32Time 2.0.6
-3. TFT_eSPI: use `User_Setups/Setup25_TTGO_T_Display.h`, or copy `WeatherTDisplay/User_Setup_TTGO_T_Display.h` to `TFT_eSPI/User_Setup.h`
+3. TFT_eSPI: `User_Setups/Setup25_TTGO_T_Display.h`, or copy `WeatherTDisplay/User_Setup_TTGO_T_Display.h` → `TFT_eSPI/User_Setup.h`
 4. Open `WeatherTDisplay/WeatherTDisplay.ino`
-5. Edit timezone, coordinates, and units at the top of the sketch
-6. Upload (hold **BOOT** if upload fails)
+5. Edit timezone / coordinates / units
+6. Upload (hold **BOOT** if needed)
 
 ### Configuration
 
 ```cpp
 int zone = 7;                    // UTC offset (e.g. 7 for Vietnam)
-const float cityLat = 16.0544f;  // your city latitude
-const float cityLon = 108.2022f; // your city longitude
-String units = "metric";       // metric or imperial
-String myAPI = "";             // leave empty — use setup portal
+const float cityLat = 16.0544f;
+const float cityLon = 108.2022f;
+String units = "metric";         // metric or imperial
+String myAPI = "";               // leave empty — use setup portal
 ```
-
-### API key via WiFi portal
-
-On first boot (or hold **BOOT** for 3 seconds):
-
-1. Connect to WiFi **`VolosWifiConf`** (password **`password`**)
-2. Open the captive portal in your browser
-3. Enter WiFi credentials and paste your key in **OpenWeather API Key**
-4. Save — the key is stored in NVS and persists across reboots
-
-Alternatively, set `myAPI = "your_key_here"` in the sketch and reflash.
 
 ---
 
 ## Waveshare ESP32-Touch-LCD-3.5
 
-Full original author UI (custom fonts, 12-hour temperature graph) scaled from 320×170 to 480×320.
+Original author UI (custom fonts, 12-hour graph) scaled from 320×170 to 480×320.
 
-**Important:** LCD power and reset go through a **TCA9554** IO expander (I2C `0x20`) and power rails through **AXP2101**. Both are initialized in `board_init.h` before `tft.init()`. Without this, the backlight turns on but the screen stays black.
+**Important:** LCD power/reset go through **TCA9554** (I2C `0x20`) and power rails through **AXP2101**. Both are initialized in `board_init.h` **before** `tft.init()`. Skipping this → backlight on, black screen.
 
 ### PlatformIO
 
@@ -156,21 +156,53 @@ Full original author UI (custom fonts, 12-hour temperature graph) scaled from 32
 pio run -c platformio-waveshare.ini -e waveshare-35 -t upload
 ```
 
-Board settings: ESP32 Dev Module, 16MB flash, PSRAM enabled. TFT config: `User_Setup_Waveshare_ESP32_Touch_LCD_35.h`.
+Board: ESP32 Dev Module, 16MB flash, PSRAM enabled. TFT: `User_Setup_Waveshare_ESP32_Touch_LCD_35.h`.
 
 ### Arduino IDE
 
 1. Board: **ESP32 Dev Module** — Flash **16MB**, PSRAM **Enabled**
-2. Copy `WeatherWaveshare35/User_Setup_Waveshare_ESP32_Touch_LCD_35.h` to `TFT_eSPI/User_Setup.h`
+2. Copy `WeatherWaveshare35/User_Setup_Waveshare_ESP32_Touch_LCD_35.h` → `TFT_eSPI/User_Setup.h`
 3. Open `WeatherWaveshare35/WeatherWaveshare35.ino`
-4. Edit timezone, city, and units at the top of the sketch
-5. Enter API key via the WiFi setup portal (same as TTGO above) or set `myAPI` in code
+4. Edit timezone / city / units; enter API key via portal or `myAPI`
+
+---
+
+## Waveshare ESP32-S3-Touch-LCD-1.54
+
+Square **240×240** ST7789 UI (temperature, date, `hh:mm:ss`, HUM/PRESS/WIND).
+
+**PLUS button (GPIO 4)** cycles cities:
+
+| Page | City |
+|------|------|
+| 1 | Da Nang (default) |
+| 2 | Tam Ky |
+| 3 | Ho Chi Minh |
+
+City selection is saved in NVS.
+
+Pins (TFT_eSPI): MOSI 39, SCLK 38, CS 21, DC 45, RST 40, BL 46 — see `board_init.h`.
+
+### PlatformIO
+
+```bash
+pio run -c platformio-waveshare-154.ini -e waveshare-154 -t upload
+```
+
+Board: **ESP32-S3 Dev Module**, Flash **16MB**, PSRAM **OPI**, USB CDC on boot. TFT: `User_Setup_Waveshare_ESP32_S3_Touch_LCD_154.h`.
+
+### Arduino IDE
+
+1. Board: **ESP32S3 Dev Module** — Flash **16MB**, PSRAM **OPI PSRAM**, USB CDC On Boot **Enabled**
+2. Copy `WeatherWaveshare154/User_Setup_Waveshare_ESP32_S3_Touch_LCD_154.h` → `TFT_eSPI/User_Setup.h`
+3. Open `WeatherWaveshare154/WeatherWaveshare154.ino`
+4. Edit timezone / units; enter API key via portal or `myAPI`
 
 ---
 
 ## T-Display S3 1.9"
 
-Original sketch from the Volos Projects YouTube build. Uses city name for the weather query.
+Original Volos Projects sketch. Weather query uses city name.
 
 ### PlatformIO
 
@@ -180,14 +212,14 @@ pio run -e t-display-s3 -t upload
 
 ### Arduino IDE
 
-1. Configure TFT_eSPI for T-Display S3 (see LilyGO examples)
+1. Configure TFT_eSPI for T-Display S3 (LilyGO examples)
 2. Open `WeatherTDisplayS3/WeatherTDisplayS3.ino`
-3. Set `town`, `zone`, `units`, and **`myAPI`** at the top of the sketch — this variant does not have a WiFi portal field for the API key
+3. Set `town`, `zone`, `units`, and **`myAPI`** — this variant has no WiFi portal field for the API key
 
 ```cpp
 int zone = 2;
 String town = "Your City";
-String myAPI = "";  // required — paste your OpenWeatherMap key here
+String myAPI = "";  // required
 String units = "metric";
 ```
 
@@ -197,16 +229,14 @@ String units = "metric";
 
 | Symptom | Likely cause |
 |---------|----------------|
-| HTTP **401** | Invalid or inactive API key — wait up to 2 h after registration |
-| HTTP **400** | Bad city name — use lat/lon (TTGO/Waveshare) or check spelling (S3) |
-| Black screen (Waveshare) | Missing TCA9554/AXP2101 init — ensure `board_init.h` runs before `tft.init()` |
-| Upload fails | Hold **BOOT** while connecting, or check COM port / USB cable |
+| HTTP **401** | Invalid / inactive API key — wait up to 2 h after registration |
+| HTTP **400** | Bad city name — prefer lat/lon, or check spelling |
+| Black screen (Waveshare 3.5") | Missing TCA9554/AXP2101 init before `tft.init()` |
+| Upload fails | Hold **BOOT**, check COM port / USB data cable |
 
 ---
 
 ## Credits
 
-- Original design and S3 firmware: [Volos Projects](https://www.youtube.com/watch?v=VntDY9Mg7T0)
-- TTGO T-Display 1.14" and Waveshare 3.5" ports: **[Van Tech Corner](https://www.youtube.com/@VanTechCorner)** · [GitHub](https://github.com/vantechcorner)
-
-<a href="http://www.youtube.com/watch?feature=player_embedded&v=VntDY9Mg7T0" target="_blank"><img src="http://img.youtube.com/vi/VntDY9Mg7T0/0.jpg" alt="Original YouTube build" width="480" height="320" border="10" /></a>
+- Original design and S3 firmware: **Volos Projects**
+- TTGO T-Display 1.14", Waveshare 3.5", and Waveshare ESP32-S3 1.54" ports: **[Van Tech Corner](https://www.youtube.com/@VanTechCorner)** · [GitHub](https://github.com/vantechcorner)

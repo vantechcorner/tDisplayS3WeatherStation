@@ -83,11 +83,11 @@ void setup() {
   ledcAttachPin(38, 0);
   ledcWrite(0, 130);
 
-  //connect board to wifi , if cant, esp32 will make wifi network, connect to that network with password "password"
+  //connect board to wifi , if cant, esp32 will make an open wifi network VolosWifiConf
   WiFiManager wifiManager;
   wifiManager.setConfigPortalTimeout(5000);
 
-  if (!wifiManager.autoConnect("VolosWifiConf", "password")) {
+  if (!wifiManager.autoConnect("VolosWifiConf")) {
     Serial.println("Failed to connect and hit timeout");
     delay(3000);
     ESP.restart();

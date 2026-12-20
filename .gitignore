@@ -2,5 +2,6 @@
 .vscode/
 .clangd/
 *.bin
+!firmware/**/*.bin
 *.elf
 *.map

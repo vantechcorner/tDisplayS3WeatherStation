@@ -142,7 +142,7 @@ void setup() {
   wifiManager.addParameter(&customApiKey);
   wifiManager.setConfigPortalTimeout(5000);
 
-  if (!wifiManager.autoConnect("VolosWifiConf", "password")) {
+  if (!wifiManager.autoConnect("VolosWifiConf")) {
     Serial.println("Failed to connect and hit timeout");
     delay(3000);
     ESP.restart();

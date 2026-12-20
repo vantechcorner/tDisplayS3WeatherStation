@@ -112,7 +112,7 @@ void openConfigPortal() {
   wifiManager.addParameter(&customApiKey);
   wifiManager.setConfigPortalTimeout(0);
 
-  if (!wifiManager.startConfigPortal("VolosWifiConf", "password")) {
+  if (!wifiManager.startConfigPortal("VolosWifiConf")) {
     delay(2000);
     ESP.restart();
   }
@@ -155,7 +155,7 @@ void setup() {
   wifiManager.addParameter(&customApiKey);
   wifiManager.setConfigPortalTimeout(apiKeyMissing() ? 0 : 30);
 
-  if (!wifiManager.autoConnect("VolosWifiConf", "password")) {
+  if (!wifiManager.autoConnect("VolosWifiConf")) {
     delay(3000);
     ESP.restart();
   }
